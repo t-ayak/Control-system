@@ -98,6 +98,42 @@ pidTuner(P, 'pid')         % GUIで自動チューニング
 
 ---
 
+## ブロック線図（ネスト版：内側から外側へ）
+
+```matlab
+clc; clear; close all;
+s = tf('s');
+
+G1 = 1/2;
+G2 = 10/(s+1);
+G3 = 1/(s+1);
+G4 = 1/(s^2);   % G3と並列のブロック
+H1 = 2/s;       % 内側フィードバック
+
+% ステップ1: 内側ループを先に閉じる
+inner = feedback(G2, H1);
+
+% ステップ2: G3とG4が並列
+G34 = parallel(G3, G4);
+
+% ステップ3: 全部直列につなぐ
+G_forward = series(series(G1, inner), G34);
+
+% ステップ4: 外側フィードバック（ブロックなし=1）
+T = feedback(G_forward, 1);
+
+tf(T)   % 伝達関数を表示
+```
+
+**ポイント：**
+- 直列 → `series(A, B)`
+- 並列 → `parallel(A, B)`
+- ループ → `feedback(G, H)`
+- フィードバックにブロックがない → `feedback(G, 1)`
+- **必ず内側から外側の順番で解く**
+
+---
+
 ## ブロック線図（シンプル版）
 
 ```matlab
